@@ -45,6 +45,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
     }
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false // Android 15+ 16 KB page size requirement
+        }
+    }
 }
 
 kotlin {
@@ -91,11 +96,16 @@ Adicionar ao final do arquivo existente:
 ## 4. AndroidManifest.xml
 
 ```xml
-<!-- Dentro de <application> -->
-<meta-data
-    android:name="com.google.android.gms.ads.APPLICATION_ID"
-    android:value="ca-app-pub-XXXXXXXXXXXXXXXXXX~XXXXXXXXXX"/>
-<!-- OBRIGATÓRIO — app trava sem isso -->
+<!-- Tag <application> — atributos obrigatórios -->
+<application
+    android:extractNativeLibs="false">
+    <!-- Android 15+: libs .so ficam não-extraídas → alinhadas a 16KB no APK/AAB -->
+
+    <!-- OBRIGATÓRIO — app trava sem o APP ID -->
+    <meta-data
+        android:name="com.google.android.gms.ads.APPLICATION_ID"
+        android:value="ca-app-pub-XXXXXXXXXXXXXXXXXX~XXXXXXXXXX"/>
+</application>
 
 <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
 ```
@@ -335,6 +345,8 @@ Redes programáticas (Open Bidding — ativar todas):
 - [ ] SCREENSHOT_MODE nos 3 widgets de ads (banner, native, AdsService)
 - [ ] Produto `no_ads` em StoreProducts.all
 - [ ] Preço via `PurchaseService.priceOf()` — sem R$ chumbado
+- [ ] `packaging { jniLibs { useLegacyPackaging = false } }` em build.gradle.kts
+- [ ] `android:extractNativeLibs="false"` no `<application>` do manifest
 - [ ] `flutter analyze` limpo
 - [ ] Build AAB assinado + ProGuard/R8 sem erros
 - [ ] Versão bumpada (versionCode > anterior na Play)
